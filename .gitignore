@@ -1,0 +1,15 @@
+node_modules
+vendor
+.env
+.DS_Store
+.idea
+.vscode
+*.log
+*.cache
+*.bak
+*.tmp
+*.swp
+*.swo
+*.zip
+.env.example
+.env.local

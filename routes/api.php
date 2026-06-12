@@ -1,0 +1,87 @@
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ConversationController;
+use App\Http\Controllers\Api\GroupController;
+use App\Http\Controllers\Api\MessageController;
+use App\Http\Controllers\Api\UserController;
+use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Route;
+
+// ─── Broadcast channel auth (uses Bearer token via Sanctum) ──────────────────
+Broadcast::routes(['middleware' => ['auth:sanctum']]);
+
+// ─── Authentication ────────────────────────────────────────────────────────────
+Route::prefix('auth')->middleware('throttle:auth')->group(function () {
+    Route::post('register', [AuthController::class, 'register']);
+    Route::post('login', [AuthController::class, 'login']);
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('logout', [AuthController::class, 'logout']);
+        Route::get('me', [AuthController::class, 'me']);
+        Route::put('profile', [AuthController::class, 'updateProfile']);
+        Route::post('avatar', [AuthController::class, 'uploadAvatar']);
+        Route::put('password', [AuthController::class, 'changePassword']);
+    });
+});
+
+// ─── Protected Routes ──────────────────────────────────────────────────────────
+Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+
+    // Users
+    Route::prefix('users')->group(function () {
+        Route::get('/', [UserController::class, 'index']);
+
+        // Authenticated user's own following list — MUST precede the {user}
+        // wildcard routes so "me" is not captured as a route-model-bound id.
+        Route::get('me/following', [UserController::class, 'myFollowing']);
+
+        Route::get('{user}', [UserController::class, 'show']);
+        Route::post('{user}/follow', [UserController::class, 'follow']);
+        Route::delete('{user}/follow', [UserController::class, 'unfollow']);
+        Route::get('{user}/followers', [UserController::class, 'followers']);
+        Route::get('{user}/following', [UserController::class, 'following']);
+        Route::post('{user}/block', [UserController::class, 'block']);
+        Route::delete('{user}/block', [UserController::class, 'unblock']);
+    });
+
+    // Conversations
+    Route::prefix('conversations')->group(function () {
+        Route::get('/', [ConversationController::class, 'index']);
+        Route::post('/', [ConversationController::class, 'store']);
+        Route::get('{conversation}', [ConversationController::class, 'show']);
+
+        // Per-user chat wallpaper
+        Route::get('{conversation}/wallpaper', [ConversationController::class, 'wallpaper']);
+        Route::put('{conversation}/wallpaper', [ConversationController::class, 'setWallpaper']);
+        Route::post('{conversation}/wallpaper/upload', [ConversationController::class, 'uploadWallpaper']);
+
+        // Messages within a conversation
+        Route::prefix('{conversation}/messages')->middleware('throttle:messages')->group(function () {
+            Route::get('/', [MessageController::class, 'index']);
+            Route::post('/', [MessageController::class, 'store']);
+            Route::post('/read', [MessageController::class, 'markRead']);
+            Route::post('/typing', [MessageController::class, 'typing']);
+        });
+    });
+
+    // Groups
+    Route::prefix('groups')->group(function () {
+        Route::get('/', [GroupController::class, 'index']);
+        Route::post('/', [GroupController::class, 'store']);
+        Route::get('{group}', [GroupController::class, 'show']);
+        Route::put('{group}', [GroupController::class, 'update']);
+        Route::delete('{group}', [GroupController::class, 'destroy']);
+
+        // Members (admin only — enforced in controller)
+        Route::post('{group}/members', [GroupController::class, 'addMembers']);
+        Route::delete('{group}/members', [GroupController::class, 'removeMembers']);
+
+        // Photo (admin only)
+        Route::post('{group}/photo', [GroupController::class, 'uploadPhoto']);
+        Route::delete('{group}/photo', [GroupController::class, 'deletePhoto']);
+    });
+
+    // Message actions
+    Route::delete('messages/{message}', [MessageController::class, 'destroy']);
+});

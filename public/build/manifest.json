@@ -1,0 +1,278 @@
+{
+  "_BaseButton-4o6F_fz9.js": {
+    "file": "assets/BaseButton-4o6F_fz9.js",
+    "name": "BaseButton",
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "_BaseConfirmDialog-DAw8mlNP.css": {
+    "file": "assets/BaseConfirmDialog-DAw8mlNP.css",
+    "src": "_BaseConfirmDialog-DAw8mlNP.css"
+  },
+  "_BaseConfirmDialog-yoBdyko_.js": {
+    "file": "assets/BaseConfirmDialog-yoBdyko_.js",
+    "name": "BaseConfirmDialog",
+    "imports": [
+      "resources/js/app.js",
+      "_BaseButton-4o6F_fz9.js"
+    ],
+    "css": [
+      "assets/BaseConfirmDialog-DAw8mlNP.css"
+    ]
+  },
+  "_BaseInput-CwOv69mQ.js": {
+    "file": "assets/BaseInput-CwOv69mQ.js",
+    "name": "BaseInput",
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "_GroupInfoModal-BbrpOir9.css": {
+    "file": "assets/GroupInfoModal-BbrpOir9.css",
+    "src": "_GroupInfoModal-BbrpOir9.css"
+  },
+  "_GroupInfoModal-D2Hm_Yx9.js": {
+    "file": "assets/GroupInfoModal-D2Hm_Yx9.js",
+    "name": "GroupInfoModal",
+    "imports": [
+      "_BaseConfirmDialog-yoBdyko_.js",
+      "resources/js/app.js",
+      "_users-KXzhrzHx.js",
+      "_BaseButton-4o6F_fz9.js",
+      "_BaseInput-CwOv69mQ.js",
+      "_UserAvatar-CTK9HDcT.js"
+    ],
+    "css": [
+      "assets/GroupInfoModal-BbrpOir9.css"
+    ]
+  },
+  "_UserAvatar-CTK9HDcT.js": {
+    "file": "assets/UserAvatar-CTK9HDcT.js",
+    "name": "UserAvatar",
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "_UserListItem-BtxSm5-l.js": {
+    "file": "assets/UserListItem-BtxSm5-l.js",
+    "name": "UserListItem",
+    "imports": [
+      "resources/js/app.js",
+      "_UserAvatar-CTK9HDcT.js"
+    ]
+  },
+  "_conversations-BM-oxO5D.js": {
+    "file": "assets/conversations-BM-oxO5D.js",
+    "name": "conversations",
+    "imports": [
+      "resources/js/app.js",
+      "_conversations-wnzuQmlg.js"
+    ]
+  },
+  "_conversations-wnzuQmlg.js": {
+    "file": "assets/conversations-wnzuQmlg.js",
+    "name": "conversations",
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "_users-91Uu3Erw.js": {
+    "file": "assets/users-91Uu3Erw.js",
+    "name": "users",
+    "imports": [
+      "resources/js/app.js",
+      "_users-KXzhrzHx.js"
+    ]
+  },
+  "_users-KXzhrzHx.js": {
+    "file": "assets/users-KXzhrzHx.js",
+    "name": "users",
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "_wallpaper-BVJYrrzh.js": {
+    "file": "assets/wallpaper-BVJYrrzh.js",
+    "name": "wallpaper",
+    "imports": [
+      "resources/js/app.js",
+      "_conversations-wnzuQmlg.js"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-sxjfmAQM.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/pages/auth/LoginPage.vue",
+      "resources/js/pages/auth/RegisterPage.vue",
+      "resources/js/components/layout/AppLayout.vue",
+      "resources/js/pages/chat/ChatPage.vue",
+      "resources/js/pages/users/UserListPage.vue",
+      "resources/js/pages/users/MyFollowingPage.vue",
+      "resources/js/pages/groups/GroupsPage.vue",
+      "resources/js/pages/users/UserProfilePage.vue",
+      "resources/js/pages/users/FollowersPage.vue",
+      "resources/js/pages/users/FollowingPage.vue",
+      "resources/js/pages/auth/ProfilePage.vue",
+      "resources/js/pages/auth/ChangePasswordPage.vue"
+    ],
+    "css": [
+      "assets/app-VsV6MluM.css"
+    ]
+  },
+  "resources/js/components/layout/AppLayout.vue": {
+    "file": "assets/AppLayout-M1cIcgps.js",
+    "name": "AppLayout",
+    "src": "resources/js/components/layout/AppLayout.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_UserAvatar-CTK9HDcT.js",
+      "_users-91Uu3Erw.js"
+    ]
+  },
+  "resources/js/pages/auth/ChangePasswordPage.vue": {
+    "file": "assets/ChangePasswordPage-DjE6-eTR.js",
+    "name": "ChangePasswordPage",
+    "src": "resources/js/pages/auth/ChangePasswordPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_BaseButton-4o6F_fz9.js",
+      "_BaseInput-CwOv69mQ.js"
+    ]
+  },
+  "resources/js/pages/auth/LoginPage.vue": {
+    "file": "assets/LoginPage-f_e2k8hs.js",
+    "name": "LoginPage",
+    "src": "resources/js/pages/auth/LoginPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_BaseButton-4o6F_fz9.js",
+      "_BaseInput-CwOv69mQ.js"
+    ]
+  },
+  "resources/js/pages/auth/ProfilePage.vue": {
+    "file": "assets/ProfilePage-BgdlV-pC.js",
+    "name": "ProfilePage",
+    "src": "resources/js/pages/auth/ProfilePage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_BaseButton-4o6F_fz9.js",
+      "_BaseInput-CwOv69mQ.js",
+      "_UserAvatar-CTK9HDcT.js",
+      "_wallpaper-BVJYrrzh.js"
+    ]
+  },
+  "resources/js/pages/auth/RegisterPage.vue": {
+    "file": "assets/RegisterPage-C8Aczo39.js",
+    "name": "RegisterPage",
+    "src": "resources/js/pages/auth/RegisterPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_BaseButton-4o6F_fz9.js",
+      "_BaseInput-CwOv69mQ.js"
+    ]
+  },
+  "resources/js/pages/chat/ChatPage.vue": {
+    "file": "assets/ChatPage-DBEgZ-TH.js",
+    "name": "ChatPage",
+    "src": "resources/js/pages/chat/ChatPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_BaseConfirmDialog-yoBdyko_.js",
+      "resources/js/app.js",
+      "_conversations-wnzuQmlg.js",
+      "_GroupInfoModal-D2Hm_Yx9.js",
+      "_UserAvatar-CTK9HDcT.js",
+      "_conversations-BM-oxO5D.js",
+      "_wallpaper-BVJYrrzh.js"
+    ],
+    "css": [
+      "assets/ChatPage-BIIO4hvB.css"
+    ]
+  },
+  "resources/js/pages/groups/GroupsPage.vue": {
+    "file": "assets/GroupsPage-Cby75C2D.js",
+    "name": "GroupsPage",
+    "src": "resources/js/pages/groups/GroupsPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_BaseConfirmDialog-yoBdyko_.js",
+      "resources/js/app.js",
+      "_GroupInfoModal-D2Hm_Yx9.js",
+      "_BaseButton-4o6F_fz9.js",
+      "_BaseInput-CwOv69mQ.js"
+    ],
+    "css": [
+      "assets/GroupsPage-BIfdPnuH.css"
+    ]
+  },
+  "resources/js/pages/users/FollowersPage.vue": {
+    "file": "assets/FollowersPage-Bxzsh0Nu.js",
+    "name": "FollowersPage",
+    "src": "resources/js/pages/users/FollowersPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_UserListItem-BtxSm5-l.js",
+      "_users-91Uu3Erw.js"
+    ]
+  },
+  "resources/js/pages/users/FollowingPage.vue": {
+    "file": "assets/FollowingPage-oXfyLUgF.js",
+    "name": "FollowingPage",
+    "src": "resources/js/pages/users/FollowingPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_UserListItem-BtxSm5-l.js",
+      "_users-91Uu3Erw.js"
+    ]
+  },
+  "resources/js/pages/users/MyFollowingPage.vue": {
+    "file": "assets/MyFollowingPage-LX_E5e4U.js",
+    "name": "MyFollowingPage",
+    "src": "resources/js/pages/users/MyFollowingPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_BaseConfirmDialog-yoBdyko_.js",
+      "resources/js/app.js",
+      "_BaseButton-4o6F_fz9.js",
+      "_UserAvatar-CTK9HDcT.js",
+      "_users-91Uu3Erw.js"
+    ]
+  },
+  "resources/js/pages/users/UserListPage.vue": {
+    "file": "assets/UserListPage-BL7Yz14S.js",
+    "name": "UserListPage",
+    "src": "resources/js/pages/users/UserListPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_BaseButton-4o6F_fz9.js",
+      "_UserAvatar-CTK9HDcT.js",
+      "_conversations-BM-oxO5D.js",
+      "_users-91Uu3Erw.js"
+    ]
+  },
+  "resources/js/pages/users/UserProfilePage.vue": {
+    "file": "assets/UserProfilePage-DD6QoTId.js",
+    "name": "UserProfilePage",
+    "src": "resources/js/pages/users/UserProfilePage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_BaseButton-4o6F_fz9.js",
+      "_UserAvatar-CTK9HDcT.js",
+      "_conversations-BM-oxO5D.js",
+      "_users-91Uu3Erw.js"
+    ]
+  }
+}
