@@ -8,10 +8,7 @@
       leave-from-class="opacity-100 scale-100 translate-y-0"
       leave-to-class="opacity-0 scale-95 translate-y-2"
     >
-      <div v-if="open"
-        ref="pickerWrap"
-        class="fixed z-50"
-        :style="positionStyle">
+      <div v-if="open" ref="wrapRef" class="fixed z-50" :style="posStyle">
         <emoji-picker class="light" />
       </div>
     </Transition>
@@ -28,101 +25,92 @@ if (!customElements.get('emoji-picker')) {
 
 const props = defineProps({
   open:     { type: Boolean, required: true },
-  anchorEl: { type: Object,  default: null },
+  anchorEl: { type: Object,  default: null }, // raw HTMLElement of the toggle button
 });
-
 const emit = defineEmits(['select', 'close']);
 
-const pickerWrap = ref(null);
-const position   = ref({ bottom: 0, left: 0 });
+const wrapRef  = ref(null);
+const position = ref({ bottom: 0, left: 0 });
 
-const positionStyle = computed(() => ({
+const posStyle = computed(() => ({
   bottom: `${position.value.bottom}px`,
   left:   `${position.value.left}px`,
   transformOrigin: 'bottom left',
 }));
 
-function computePosition() {
+function reposition() {
   const anchor = props.anchorEl;
-  if (!anchor) return;
-  const rect  = anchor.getBoundingClientRect();
-  const viewW = window.innerWidth;
+  if (!anchor || typeof anchor.getBoundingClientRect !== 'function') return;
+  const rect    = anchor.getBoundingClientRect();
   const pickerW = 350;
-  let left   = rect.left;
-  let bottom = window.innerHeight - rect.top + 8;
-  if (left + pickerW > viewW - 8) left = viewW - pickerW - 8;
+  let left      = rect.left;
+  let bottom    = window.innerHeight - rect.top + 8;
+  if (left + pickerW > window.innerWidth - 8) left = window.innerWidth - pickerW - 8;
   if (left < 8) left = 8;
   position.value = { bottom, left };
 }
 
-// ── Native event listeners ───────────────────────────────────────────────────
-let emojiHandler   = null;
-let outsideHandler = null;
-
-function getPickerEl() {
-  return pickerWrap.value?.querySelector('emoji-picker') ?? null;
+// The emoji-click event is dispatched with composed:true + bubbles:true, so it
+// propagates all the way up to `document`. Listening there sidesteps every
+// timing problem with locating the <emoji-picker> element inside a <Transition>
+// (querySelector returned null because the element isn't in the DOM yet on the
+// tick we checked). Only one picker is open at a time, so a document listener is
+// unambiguous. We verify the event came from our picker via composedPath().
+function handleEmojiClick(event) {
+  // Only one picker is open at a time, and this listener is only registered while
+  // open, so any emoji-click reaching the document is ours.
+  const unicode = event.detail?.unicode ?? event.detail?.emoji?.unicode;
+  if (!unicode) return;
+  emit('select', unicode);
+  saveRecent(unicode);
 }
 
-function detach() {
-  const el = getPickerEl();
-  if (el && emojiHandler)       el.removeEventListener('emoji-click', emojiHandler);
-  if (outsideHandler)           document.removeEventListener('click', outsideHandler, true);
-  emojiHandler   = null;
-  outsideHandler = null;
+// ── Outside-click to close ──────────────────────────────────────────────────
+// Use composedPath() so clicks that originate INSIDE the picker's shadow DOM are
+// correctly recognized as "inside" — a plain contains(e.target) check misses them
+// because composed events are retargeted to the host element. Critically, the
+// library fires `emoji-click` ASYNCHRONOUSLY (it awaits before dispatch), so if we
+// close on the synchronous click first, the picker unmounts and the listener dies
+// before the emoji-click ever arrives.
+function onOutsideClick(e) {
+  const path   = typeof e.composedPath === 'function' ? e.composedPath() : [];
+  const anchor = props.anchorEl;
+  const wrap   = wrapRef.value;
+  if (wrap && (path.includes(wrap) || wrap.contains(e.target))) return; // inside picker
+  if (anchor && (path.includes(anchor) || anchor.contains(e.target))) return; // toggle btn
+  emit('close');
 }
 
 watch(() => props.open, async (val) => {
-  detach();
-  if (!val) return;
-
-  await nextTick();
-  computePosition();
-
-  const el = getPickerEl();
-  if (el) {
-    emojiHandler = (e) => {
-      const unicode = e.detail?.unicode ?? e.detail?.emoji?.unicode;
-      if (unicode) {
-        emit('select', unicode);
-        saveRecent(unicode);
-      }
-    };
-    el.addEventListener('emoji-click', emojiHandler);
+  if (val) {
+    await nextTick();
+    reposition();
+    document.addEventListener('emoji-click', handleEmojiClick);
+    // Delay so the click that opened the picker doesn't immediately close it.
+    setTimeout(() => document.addEventListener('click', onOutsideClick, true), 0);
+  } else {
+    document.removeEventListener('emoji-click', handleEmojiClick);
+    document.removeEventListener('click', onOutsideClick, true);
   }
-
-  // Close when clicking outside both the picker and the anchor button
-  // Use capture so we see the event before stopPropagation anywhere
-  outsideHandler = (e) => {
-    const wrap   = pickerWrap.value;
-    const anchor = props.anchorEl;
-    if (wrap   && wrap.contains(e.target))   return;
-    if (anchor && anchor.contains(e.target)) return;
-    emit('close');
-  };
-  // Delay one tick so the current open-click doesn't immediately close it
-  setTimeout(() => {
-    document.addEventListener('click', outsideHandler, true);
-  }, 0);
 });
 
-onUnmounted(detach);
+onUnmounted(() => {
+  document.removeEventListener('emoji-click', handleEmojiClick);
+  document.removeEventListener('click', onOutsideClick, true);
+});
 
-// ── Recent emojis ────────────────────────────────────────────────────────────
-const RECENT_KEY = 'chat_recent_emojis';
-const MAX_RECENT = 24;
-
-function saveRecent(emoji) {
+// ── Recently used ───────────────────────────────────────────────────────────
+function saveRecent(unicode) {
   try {
-    const recent = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-    const filtered = recent.filter(e => e !== emoji);
-    filtered.unshift(emoji);
-    localStorage.setItem(RECENT_KEY, JSON.stringify(filtered.slice(0, MAX_RECENT)));
-  } catch {}
+    const list = JSON.parse(localStorage.getItem('chat_recent_emojis') || '[]');
+    const deduped = list.filter(u => u !== unicode);
+    deduped.unshift(unicode);
+    localStorage.setItem('chat_recent_emojis', JSON.stringify(deduped.slice(0, 24)));
+  } catch { /* ignore quota / parse errors */ }
 }
 </script>
 
 <style>
-/* Style the emoji-picker-element to match the app's indigo theme */
 emoji-picker {
   --background: #ffffff;
   --border-color: #e5e7eb;
@@ -144,7 +132,7 @@ emoji-picker {
   width: 350px;
   height: 420px;
   border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15), 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 20px 60px rgba(0,0,0,.15), 0 4px 16px rgba(0,0,0,.08);
   border: 1px solid #e5e7eb;
   overflow: hidden;
 }

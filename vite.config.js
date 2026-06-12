@@ -16,6 +16,12 @@ export default defineConfig({
                     base: null,
                     includeAbsolute: false,
                 },
+                compilerOptions: {
+                    // Treat <emoji-picker> (from emoji-picker-element) as a native
+                    // custom element so Vue renders it instead of trying to resolve
+                    // it as a Vue component (which silently drops it).
+                    isCustomElement: (tag) => tag === 'emoji-picker',
+                },
             },
         }),
         tailwindcss(),
