@@ -7,6 +7,7 @@ use App\Events\MessageDeleted;
 use App\Events\MessageSent;
 use App\Events\MessagesRead;
 use App\Exceptions\ConversationNotFoundException;
+use App\Exceptions\InvalidActionException;
 use App\Exceptions\UserBlockedException;
 use App\Models\Conversation;
 use App\Models\Message;
@@ -34,8 +35,15 @@ class ChatService
             $recipient->id
         );
 
+        // Existing conversations are grandfathered in — they remain valid even
+        // if the two users aren't friends under the new request-based rules.
         if ($existing) {
             return $existing;
+        }
+
+        // New chats require a friendship (request accepted by both sides).
+        if (!$initiator->isFriend($recipient)) {
+            throw new InvalidActionException('You can only start a chat with a friend.');
         }
 
         return $this->conversationRepository->create($initiator->id, $recipient->id);

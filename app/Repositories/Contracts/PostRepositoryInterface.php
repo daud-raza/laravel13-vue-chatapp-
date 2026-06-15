@@ -13,9 +13,9 @@ interface PostRepositoryInterface
     public function feed(User $user, int $perPage = 10): CursorPaginator;
 
     /** Posts authored by a specific user. */
-    public function byUser(int $authorId, int $perPage = 10): CursorPaginator;
+    public function byUser(int $authorId, int $perPage = 10, ?int $viewerId = null): CursorPaginator;
 
-    public function findById(int $id): ?Post;
+    public function findById(int $id, ?int $viewerId = null): ?Post;
 
     /** @param array<int,array<string,mixed>> $attachments */
     public function create(int $userId, ?string $content, array $attachments = []): Post;

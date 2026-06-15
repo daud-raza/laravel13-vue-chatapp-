@@ -7,6 +7,7 @@
         :style="{ backgroundColor: bubble.own.bg, color: bubble.own.text }">
         <span v-if="hasBody" v-html="renderedBody"></span>
         <MessageAttachments v-if="!message.is_deleted" :attachments="attachments" :has-body="hasBody" />
+        <SharedPostCard v-if="isSharedPost" :post="message.shared_post" :class="hasBody ? 'mt-1.5' : ''" @open="$emit('open-post', $event)" />
         <!-- delete button -->
         <button v-if="!message.is_deleted"
           @click="$emit('delete', message.id)"
@@ -24,22 +25,34 @@
 
   <!-- Received messages: avatar + bubble on left -->
   <div v-else class="flex items-end gap-2 mb-1">
-    <!-- sender avatar -->
+    <!-- sender avatar (clickable → profile) -->
     <div class="shrink-0 w-8">
-      <UserAvatar v-if="showAvatar" :user="message.sender" size="sm" />
+      <template v-if="showAvatar">
+        <RouterLink v-if="senderId" :to="`/users/${senderId}`" class="block">
+          <UserAvatar :user="message.sender" size="sm" />
+        </RouterLink>
+        <UserAvatar v-else :user="message.sender" size="sm" />
+      </template>
     </div>
 
     <div class="flex flex-col items-start max-w-xs lg:max-w-md xl:max-w-lg">
-      <!-- sender name (groups only) -->
-      <span v-if="isGroup && message.sender?.name" class="text-xs text-gray-500 font-medium mb-0.5 ml-1">
-        {{ message.sender.name }}
-      </span>
+      <!-- sender name (groups only) — clickable → profile -->
+      <template v-if="isGroup">
+        <RouterLink v-if="senderId" :to="`/users/${senderId}`"
+          class="text-xs text-gray-500 hover:text-indigo-600 hover:underline font-medium mb-0.5 ml-1 cursor-pointer">
+          {{ senderName }}
+        </RouterLink>
+        <span v-else class="text-xs text-gray-400 italic font-medium mb-0.5 ml-1">
+          {{ senderName }}
+        </span>
+      </template>
 
       <div class="relative px-3.5 py-2 rounded-2xl rounded-bl-sm shadow-sm text-sm leading-relaxed whitespace-pre-wrap break-words"
         :class="message.is_deleted ? 'opacity-60 italic' : ''"
         :style="{ backgroundColor: bubble.received.bg, color: bubble.received.text }">
         <span v-if="hasBody" v-html="renderedBody"></span>
         <MessageAttachments v-if="!message.is_deleted" :attachments="attachments" :has-body="hasBody" />
+        <SharedPostCard v-if="isSharedPost" :post="message.shared_post" :class="hasBody ? 'mt-1.5' : ''" @open="$emit('open-post', $event)" />
       </div>
 
       <!-- time -->
@@ -52,9 +65,11 @@
 
 <script setup>
 import { computed } from 'vue';
+import { RouterLink } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.js';
 import UserAvatar from '@/components/ui/UserAvatar.vue';
 import MessageAttachments from '@/components/chat/MessageAttachments.vue';
+import SharedPostCard from '@/components/chat/SharedPostCard.vue';
 
 const props = defineProps({
   message:  { type: Object, required: true },
@@ -73,12 +88,17 @@ const props = defineProps({
   highlight: { type: String, default: '' },
 });
 
-defineEmits(['delete']);
+defineEmits(['delete', 'open-post']);
 
 const authStore = useAuthStore();
 
-const attachments = computed(() => props.message.attachments || []);
-const hasBody     = computed(() => !!(props.message.body && props.message.body.length));
+const attachments  = computed(() => props.message.attachments || []);
+const hasBody      = computed(() => !!(props.message.body && props.message.body.length));
+const isSharedPost = computed(() => props.message.type === 'post' || props.message.shared_post_id != null || !!props.message.shared_post);
+
+// Sender id is null when the account was deleted → name shown non-clickable.
+const senderId   = computed(() => props.message.sender?.id ?? null);
+const senderName = computed(() => props.message.sender?.name || 'Deleted User');
 
 const isRead = computed(() => {
   if (!props.message.read_by) return false;

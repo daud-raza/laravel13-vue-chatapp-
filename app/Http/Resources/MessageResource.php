@@ -21,6 +21,11 @@ class MessageResource extends JsonResource
             'updated_at'      => $this->updated_at->toIso8601String(),
             'sender'          => new UserResource($this->whenLoaded('sender')),
             'attachments'     => MessageAttachmentResource::collection($this->whenLoaded('attachments')),
+            // Shared post preview (type='post'). Null if the post was deleted.
+            'shared_post'     => $this->when(
+                $this->shared_post_id !== null,
+                fn () => $this->sharedPost ? new PostResource($this->sharedPost) : null
+            ),
             'read_by'         => $this->whenLoaded('reads', fn () => $this->reads->pluck('user_id')),
             'is_read'         => $this->when(
                 $request->user(),

@@ -15,22 +15,26 @@
     </div>
 
     <div class="flex gap-2 mt-4">
+      <!-- request_sent → "Requested"; friends/following → "Friends"; else "Send Request" -->
       <BaseButton
-        v-if="!user.is_following"
-        size="sm"
-        variant="primary"
-        class="flex-1"
-        @click="$emit('follow', user.id)"
-      >Follow</BaseButton>
+        v-if="status === 'request_sent'"
+        size="sm" variant="secondary" class="flex-1"
+        @click="$emit('unfollow', user.id)"
+      >Requested</BaseButton>
+      <BaseButton
+        v-else-if="isFriend"
+        size="sm" variant="secondary" class="flex-1"
+        @click="$emit('unfollow', user.id)"
+      >Friends ✓</BaseButton>
       <BaseButton
         v-else
-        size="sm"
-        variant="secondary"
-        class="flex-1"
-        @click="$emit('unfollow', user.id)"
-      >Following</BaseButton>
+        size="sm" variant="primary" class="flex-1"
+        @click="$emit('follow', user.id)"
+      >Send Request</BaseButton>
 
+      <!-- Message only when friends -->
       <BaseButton
+        v-if="isFriend"
         size="sm"
         variant="outline"
         @click="$emit('message', user.id)"
@@ -44,10 +48,15 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import UserAvatar from '@/components/ui/UserAvatar.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 
-defineProps({ user: { type: Object, required: true } });
+const props = defineProps({ user: { type: Object, required: true } });
 defineEmits(['follow', 'unfollow', 'message']);
+
+// friendship_status when available (profile), else infer from mutual-follow flag.
+const status   = computed(() => props.user.friendship_status || (props.user.is_following ? 'friends' : 'none'));
+const isFriend = computed(() => status.value === 'friends');
 </script>

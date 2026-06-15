@@ -30,11 +30,12 @@ import { computed } from 'vue';
 
 const props = defineProps({
   user:       { type: Object, default: null },
-  size:       { type: String, default: 'md' },   // sm, md, lg, xl
+  size:       { type: String, default: 'md' },   // xs, sm, md, lg, xl
   showStatus: { type: Boolean, default: false },
 });
 
 const sizeMap = {
+  xs: 'w-6 h-6 text-[10px]',
   sm: 'w-8 h-8 text-xs',
   md: 'w-10 h-10 text-sm',
   lg: 'w-12 h-12 text-base',
@@ -42,6 +43,7 @@ const sizeMap = {
 };
 
 const dotSizeMap = {
+  xs: { width: '7px', height: '7px' },
   sm: { width: '8px', height: '8px' },
   md: { width: '10px', height: '10px' },
   lg: { width: '12px', height: '12px' },

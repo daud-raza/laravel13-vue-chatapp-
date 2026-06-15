@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\FriendshipService;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
-    public function __construct(private readonly UserService $userService) {}
+    public function __construct(
+        private readonly UserService $userService,
+        private readonly FriendshipService $friendshipService,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -29,22 +33,50 @@ class UserController extends Controller
         $user->loadCount(['followers', 'following']);
         $user->is_following = $request->user()->isFollowing($user);
         $user->is_blocked   = $request->user()->hasBlocked($user);
+        // Request-based connection status for the action button.
+        $user->friendship_status = $this->friendshipService->statusWith($request->user(), $user);
 
         return response()->json(['user' => new UserResource($user)]);
     }
 
+    /**
+     * "Follow" now SENDS A FOLLOW REQUEST (request-based social graph). The
+     * relationship only becomes a friendship after the receiver accepts.
+     */
     public function follow(Request $request, User $user): JsonResponse
     {
-        $this->userService->followUser($request->user(), $user);
+        $this->friendshipService->sendRequest($request->user(), $user);
 
-        return response()->json(['message' => "You are now following {$user->name}."]);
+        $status = $this->friendshipService->statusWith($request->user(), $user);
+
+        return response()->json([
+            'message'           => $status === 'friends'
+                ? "You are now friends with {$user->name}."
+                : "Follow request sent to {$user->name}.",
+            'friendship_status' => $status,
+        ]);
     }
 
+    /**
+     * "Unfollow" cancels a pending request OR removes an existing friendship
+     * (and the underlying mutual follow rows), depending on current state.
+     */
     public function unfollow(Request $request, User $user): JsonResponse
     {
-        $this->userService->unfollowUser($request->user(), $user);
+        $me = $request->user();
 
-        return response()->json(['message' => "You unfollowed {$user->name}."]);
+        if ($me->isFriend($user)) {
+            $this->userService->unfriend($me, $user);
+            $message = "You removed {$user->name} as a friend.";
+        } else {
+            $this->friendshipService->cancelRequest($me, $user);
+            $message = 'Follow request cancelled.';
+        }
+
+        return response()->json([
+            'message'           => $message,
+            'friendship_status' => $this->friendshipService->statusWith($me, $user),
+        ]);
     }
 
     public function followers(Request $request, User $user): JsonResponse

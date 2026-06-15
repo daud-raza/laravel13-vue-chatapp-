@@ -63,25 +63,27 @@ export const useUsersStore = defineStore('users', () => {
     }
 
     async function followUser(id) {
-        await usersApi.follow(id);
-        if (currentUser.value?.id === id) {
-            currentUser.value.is_following = true;
-            currentUser.value.followers_count++;
-        }
+        // "Follow" now sends a follow REQUEST; the response carries the new
+        // request-based status ('request_sent' or 'friends' on mutual intent).
+        const { data } = await usersApi.follow(id);
+        const status = data.friendship_status || 'request_sent';
+        if (currentUser.value?.id === id) currentUser.value.friendship_status = status;
         const u = users.value.find(u => u.id === id);
-        if (u) u.is_following = true;
+        if (u) u.friendship_status = status;
     }
 
     async function unfollowUser(id) {
-        await usersApi.unfollow(id);
+        const { data } = await usersApi.unfollow(id);
+        const status = data?.friendship_status || 'none';
 
         if (currentUser.value?.id === id) {
             currentUser.value.is_following = false;
+            currentUser.value.friendship_status = status;
             currentUser.value.followers_count = Math.max(0, (currentUser.value.followers_count || 0) - 1);
         }
 
         const u = users.value.find(u => u.id === id);
-        if (u) u.is_following = false;
+        if (u) { u.is_following = false; u.friendship_status = status; }
 
         // Remove from the Following tab immediately (no refresh needed) and keep
         // the paginated total in sync.

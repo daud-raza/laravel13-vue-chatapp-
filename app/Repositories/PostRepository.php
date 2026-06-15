@@ -25,24 +25,29 @@ class PostRepository implements PostRepositoryInterface
         return Post::query()
             ->whereIn('user_id', $authorIds)
             ->with(['user', 'attachments'])
-            ->withCount('comments')
+            ->withCount(['comments', 'likes'])
+            ->withCount(['likes as liked_by_me' => fn ($q) => $q->where('user_id', $user->id)])
             ->latest()
             ->cursorPaginate($perPage);
     }
 
-    public function byUser(int $authorId, int $perPage = 10): CursorPaginator
+    public function byUser(int $authorId, int $perPage = 10, ?int $viewerId = null): CursorPaginator
     {
         return Post::query()
             ->where('user_id', $authorId)
             ->with(['user', 'attachments'])
-            ->withCount('comments')
+            ->withCount(['comments', 'likes'])
+            ->withCount(['likes as liked_by_me' => fn ($q) => $q->where('user_id', $viewerId ?? 0)])
             ->latest()
             ->cursorPaginate($perPage);
     }
 
-    public function findById(int $id): ?Post
+    public function findById(int $id, ?int $viewerId = null): ?Post
     {
-        return Post::with(['user', 'attachments'])->withCount('comments')->find($id);
+        return Post::with(['user', 'attachments'])
+            ->withCount(['comments', 'likes'])
+            ->withCount(['likes as liked_by_me' => fn ($q) => $q->where('user_id', $viewerId ?? 0)])
+            ->find($id);
     }
 
     public function create(int $userId, ?string $content, array $attachments = []): Post
@@ -56,6 +61,10 @@ class PostRepository implements PostRepositoryInterface
             if (!empty($attachments)) {
                 $post->attachments()->createMany($attachments);
             }
+
+            // Fresh post: 0 likes, not liked by the author yet.
+            $post->likes_count = 0;
+            $post->liked_by_me = 0;
 
             return $post->load(['user', 'attachments'])->loadCount('comments');
         });

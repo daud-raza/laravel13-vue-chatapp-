@@ -55,8 +55,18 @@ class PostController extends Controller
         $this->authorize('view', $post);
 
         return response()->json([
-            'post' => new PostResource($this->postService->show($post->id)),
+            'post' => new PostResource($this->postService->show($post->id, $request->user()->id)),
         ]);
+    }
+
+    /** Toggle the authenticated user's like (followers-only visibility enforced). */
+    public function toggleLike(Request $request, Post $post): JsonResponse
+    {
+        $this->authorize('view', $post);
+
+        $result = $this->postService->toggleLike($request->user(), $post);
+
+        return response()->json($result);
     }
 
     public function update(UpdatePostRequest $request, Post $post): JsonResponse

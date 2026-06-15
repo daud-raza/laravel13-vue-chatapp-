@@ -8,7 +8,14 @@
       <!-- Profile Header -->
       <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
         <div class="flex items-start gap-6">
-          <UserAvatar :user="user" size="xl" :show-status="true" />
+          <button type="button" @click="onAvatarClick"
+            class="rounded-full shrink-0 focus:outline-none"
+            :class="hasStatus ? 'p-[3px] bg-gradient-to-tr from-indigo-500 to-pink-500' : ''"
+            :title="hasStatus ? 'View status' : ''">
+            <span :class="hasStatus ? 'block bg-white rounded-full p-[2px]' : ''">
+              <UserAvatar :user="user" size="xl" :show-status="true" />
+            </span>
+          </button>
           <div class="flex-1">
             <h1 class="text-2xl font-bold text-gray-900">{{ user.name }}</h1>
             <p class="text-gray-500">@{{ user.username }}</p>
@@ -36,20 +43,35 @@
 
         <!-- Action Buttons -->
         <div v-if="!isOwnProfile" class="flex gap-3 mt-5">
+          <!-- Connection button reflects request-based status -->
           <BaseButton
-            v-if="!user.is_following"
+            v-if="friendStatus === 'none'"
             variant="primary"
             :loading="actionLoading === 'follow'"
             @click="handleFollow"
-          >Follow</BaseButton>
+          >Send Request</BaseButton>
           <BaseButton
-            v-else
+            v-else-if="friendStatus === 'request_sent'"
             variant="secondary"
             :loading="actionLoading === 'unfollow'"
             @click="handleUnfollow"
-          >Unfollow</BaseButton>
-
+          >Requested</BaseButton>
           <BaseButton
+            v-else-if="friendStatus === 'request_received'"
+            variant="primary"
+            :loading="actionLoading === 'accept'"
+            @click="handleAcceptInbound"
+          >Accept Request</BaseButton>
+          <BaseButton
+            v-else-if="friendStatus === 'friends'"
+            variant="secondary"
+            :loading="actionLoading === 'unfollow'"
+            @click="handleUnfollow"
+          >Friends ✓</BaseButton>
+
+          <!-- Message only when friends -->
+          <BaseButton
+            v-if="friendStatus === 'friends'"
             variant="outline"
             @click="handleMessage"
           >Message</BaseButton>
@@ -109,6 +131,10 @@
     <BaseConfirmDialog :open="!!deleteTarget" title="Delete post"
       message="This post and its attachments will be permanently removed."
       confirm-text="Delete" @confirm="doDelete" @cancel="deleteTarget = null" />
+
+    <!-- Status viewer (opened from the avatar) -->
+    <StatusViewer :open="statusViewer.viewerOpen.value" :groups="statusViewer.groups.value"
+      :start-group="0" @close="onStatusViewerClose" />
   </div>
 </template>
 
@@ -125,6 +151,11 @@ import CommentsModal from '@/components/post/CommentsModal.vue';
 import BaseConfirmDialog from '@/components/ui/BaseConfirmDialog.vue';
 import { postsApi } from '@/api/posts.js';
 import { usePostsStore } from '@/stores/posts.js';
+import { statusesApi } from '@/api/statuses.js';
+import { usersApi } from '@/api/users.js';
+import { requestsApi } from '@/api/requests.js';
+import StatusViewer from '@/components/status/StatusViewer.vue';
+import { useUserStatusViewer } from '@/composables/useUserStatusViewer.js';
 
 const props = defineProps({ userId: { type: Number, required: true } });
 
@@ -133,10 +164,36 @@ const authStore  = useAuthStore();
 const usersStore = useUsersStore();
 const conversationsStore = useConversationsStore();
 const postsStore = usePostsStore();
+const statusViewer = useUserStatusViewer();
 
 const user        = ref(null);
 const loading     = ref(true);
 const actionLoading = ref('');
+const hasStatus   = ref(false);   // shows the gradient ring on the avatar
+
+// Click the avatar → open this user's status viewer if they have any.
+async function onAvatarClick() {
+  await statusViewer.openForUser(props.userId);
+}
+
+// When the viewer closes, recompute the ring from the just-viewed group (the
+// viewer locally marks statuses seen), so a fully-seen story drops the ring.
+function onStatusViewerClose() {
+  const group = statusViewer.groups.value[0];
+  if (group) hasStatus.value = group.statuses.some(s => !s.seen);
+  statusViewer.close();
+}
+
+// Preload whether this user has UNSEEN active statuses (for the ring).
+async function checkStatus() {
+  try {
+    const { data } = await statusesApi.userStatuses(props.userId);
+    const statuses = data.data || [];
+    hasStatus.value = statuses.some(s => !s.seen);
+  } catch {
+    hasStatus.value = false;   // 403 / none
+  }
+}
 
 const isOwnProfile = computed(() => authStore.user?.id === props.userId);
 
@@ -184,6 +241,7 @@ onMounted(async () => {
   try {
     user.value = await usersStore.fetchUser(props.userId);
     await loadPosts();
+    checkStatus();   // fire-and-forget: decide whether to ring the avatar
   } finally {
     loading.value = false;
   }
@@ -194,21 +252,43 @@ function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
+// Current request-based connection status from the loaded user.
+const friendStatus = computed(() => user.value?.friendship_status || 'none');
+
 async function handleFollow() {
   actionLoading.value = 'follow';
-  await usersStore.followUser(props.userId);
-  user.value = usersStore.currentUser;
-  actionLoading.value = '';
-  await loadPosts();   // now a follower → their posts become visible
+  try {
+    const { data } = await usersApi.follow(props.userId);
+    if (user.value) user.value.friendship_status = data.friendship_status;
+    // If this instantly became a friendship (mutual-intent), refresh posts.
+    if (data.friendship_status === 'friends') { user.value.is_following = true; await loadPosts(); }
+  } finally { actionLoading.value = ''; }
 }
 
 async function handleUnfollow() {
   actionLoading.value = 'unfollow';
-  await usersStore.unfollowUser(props.userId);
-  user.value = usersStore.currentUser;
-  actionLoading.value = '';
-  // No longer following → posts become inaccessible.
-  userPosts.value = [];
+  try {
+    const { data } = await usersApi.unfollow(props.userId);
+    if (user.value) {
+      user.value.friendship_status = data.friendship_status;
+      user.value.is_following = false;
+    }
+    userPosts.value = [];   // no longer friends → posts inaccessible
+  } finally { actionLoading.value = ''; }
+}
+
+async function handleAcceptInbound() {
+  // Accept the request this user sent me. Find it via my incoming inbox.
+  actionLoading.value = 'accept';
+  try {
+    const { data } = await requestsApi.incoming({ per_page: 50 });
+    const req = (data.data || []).find(r => r.sender?.id === props.userId);
+    if (req) {
+      await requestsApi.accept(req.id);
+      if (user.value) { user.value.friendship_status = 'friends'; user.value.is_following = true; }
+      await loadPosts();
+    }
+  } finally { actionLoading.value = ''; }
 }
 
 async function handleBlock() {

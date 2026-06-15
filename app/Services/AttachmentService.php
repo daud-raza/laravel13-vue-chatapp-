@@ -105,6 +105,19 @@ class AttachmentService
     }
 
     /**
+     * Store a status image under statuses/{ownerId}/ with a hashed name.
+     *
+     * @return array{disk:string, path:string}
+     */
+    public function storeForStatus(UploadedFile $file, int $ownerId): array
+    {
+        return [
+            'disk' => 'public',
+            'path' => $file->store("statuses/{$ownerId}", 'public'),
+        ];
+    }
+
+    /**
      * Delete the underlying file for an attachment from its disk.
      */
     public function deleteFile(MessageAttachment $attachment): void

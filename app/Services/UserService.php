@@ -74,6 +74,30 @@ class UserService
             ->delete();
     }
 
+    /**
+     * Remove a friendship entirely: drop both friendship rows, both mutual
+     * follow rows, and any leftover follow_requests between the two users.
+     */
+    public function unfriend(User $a, User $b): void
+    {
+        DB::transaction(function () use ($a, $b) {
+            DB::table('friendships')
+                ->whereIn('user_id', [$a->id, $b->id])
+                ->whereIn('friend_id', [$a->id, $b->id])
+                ->delete();
+
+            DB::table('followers')
+                ->whereIn('follower_id', [$a->id, $b->id])
+                ->whereIn('following_id', [$a->id, $b->id])
+                ->delete();
+
+            DB::table('follow_requests')
+                ->whereIn('sender_id', [$a->id, $b->id])
+                ->whereIn('receiver_id', [$a->id, $b->id])
+                ->delete();
+        });
+    }
+
     public function blockUser(User $blocker, User $target): void
     {
         if ($blocker->id === $target->id) {

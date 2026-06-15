@@ -14,12 +14,8 @@
         </button>
       </div>
 
-      <!-- Create prompt -->
-      <button @click="showCreate = true"
-        class="w-full bg-white rounded-2xl shadow-sm border border-gray-100 px-4 py-3 mb-4 flex items-center gap-3 text-left hover:bg-gray-50 transition-colors">
-        <UserAvatar :user="authStore.user" size="md" />
-        <span class="text-sm text-gray-400">Share something with your followers…</span>
-      </button>
+      <!-- Status ring bar -->
+      <StatusBar />
 
       <!-- Loading (initial) -->
       <div v-if="postsStore.loading && postsStore.feed.length === 0" class="flex justify-center py-12">
@@ -80,15 +76,13 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { usePostsStore } from '@/stores/posts.js';
-import { useAuthStore } from '@/stores/auth.js';
-import UserAvatar from '@/components/ui/UserAvatar.vue';
 import PostCard from '@/components/post/PostCard.vue';
+import StatusBar from '@/components/status/StatusBar.vue';
 import CreatePostModal from '@/components/post/CreatePostModal.vue';
 import CommentsModal from '@/components/post/CommentsModal.vue';
 import BaseConfirmDialog from '@/components/ui/BaseConfirmDialog.vue';
 
 const postsStore = usePostsStore();
-const authStore  = useAuthStore();
 
 const scrollEl     = ref(null);
 const showCreate   = ref(false);

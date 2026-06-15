@@ -32,7 +32,7 @@ class PostService
             abort(403, 'You must follow this user to view their posts.');
         }
 
-        return $this->posts->byUser($author->id, $perPage);
+        return $this->posts->byUser($author->id, $perPage, $viewer->id);
     }
 
     /**
@@ -59,9 +59,37 @@ class PostService
     /**
      * Show a single post — caller must have already authorized via PostPolicy.
      */
-    public function show(int $postId): ?Post
+    public function show(int $postId, ?int $viewerId = null): ?Post
     {
-        return $this->posts->findById($postId);
+        return $this->posts->findById($postId, $viewerId);
+    }
+
+    /**
+     * Toggle the authenticated user's like on a post. Idempotent + race-safe:
+     * a unique (post_id, user_id) constraint backs the insert; toggling deletes
+     * the existing row. Returns [liked, likes_count]. Visibility is enforced by
+     * the controller (PostPolicy::view) before this runs.
+     *
+     * @return array{liked: bool, likes_count: int}
+     */
+    public function toggleLike(User $user, Post $post): array
+    {
+        $existing = \App\Models\PostLike::where('post_id', $post->id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        if ($existing) {
+            $existing->delete();
+            $liked = false;
+        } else {
+            // insertOrIgnore swallows the duplicate-key race from rapid double-clicks.
+            \App\Models\PostLike::insertOrIgnore([
+                'post_id' => $post->id, 'user_id' => $user->id, 'created_at' => now(),
+            ]);
+            $liked = true;
+        }
+
+        return ['liked' => $liked, 'likes_count' => $post->likes()->count()];
     }
 
     public function update(Post $post, ?string $content): Post

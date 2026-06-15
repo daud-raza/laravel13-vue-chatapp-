@@ -51,6 +51,11 @@ const routes = [
                 component: () => import('@/pages/users/MyFollowingPage.vue'),
             },
             {
+                path: 'requests',
+                name: 'requests',
+                component: () => import('@/pages/users/RequestsPage.vue'),
+            },
+            {
                 path: 'groups',
                 name: 'groups',
                 component: () => import('@/pages/groups/GroupsPage.vue'),
@@ -59,6 +64,12 @@ const routes = [
                 path: 'posts',
                 name: 'posts',
                 component: () => import('@/pages/posts/PostsPage.vue'),
+            },
+            {
+                path: 'post/:token/share',
+                name: 'post.shared',
+                component: () => import('@/pages/posts/SharedPostPage.vue'),
+                props: route => ({ token: String(route.params.token) }),
             },
             {
                 path: 'users/:id',

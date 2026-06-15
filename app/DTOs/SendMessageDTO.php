@@ -15,6 +15,7 @@ readonly class SendMessageDTO
         public string $type = 'text',
         public ?array $metadata = null,
         public array $attachments = [],
+        public ?int $sharedPostId = null,
     ) {}
 
     /**

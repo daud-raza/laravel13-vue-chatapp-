@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ConversationController;
+use App\Http\Controllers\Api\FollowRequestController;
 use App\Http\Controllers\Api\GroupController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\PostCommentController;
 use App\Http\Controllers\Api\PostController;
+use App\Http\Controllers\Api\PostShareController;
 use App\Http\Controllers\Api\SharedMediaController;
+use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
@@ -106,7 +109,16 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         // Comments on a post
         Route::get('{post}/comments',  [PostCommentController::class, 'index']);
         Route::post('{post}/comments', [PostCommentController::class, 'store']);
+
+        // Share a post (chat / users / link)
+        Route::post('{post}/share', [PostShareController::class, 'store']);
+
+        // Toggle like
+        Route::post('{post}/like', [PostController::class, 'toggleLike']);
     });
+
+    // Resolve a public share link (auth required, privacy enforced)
+    Route::get('shared-posts/{token}', [PostShareController::class, 'show']);
 
     // Comment actions (owner only)
     Route::put('comments/{comment}',    [PostCommentController::class, 'update']);
@@ -114,4 +126,23 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // A specific user's posts (follow-gated in the service)
     Route::get('users/{user}/posts', [PostController::class, 'userPosts']);
+
+    // ─── Status (24-hour stories) ───────────────────────────────────────────────
+    Route::prefix('statuses')->group(function () {
+        Route::get('/', [StatusController::class, 'index']);            // grouped feed
+        Route::post('/', [StatusController::class, 'store']);
+        Route::post('{status}/view', [StatusController::class, 'markViewed']);
+        Route::get('{status}/viewers', [StatusController::class, 'viewers']); // owner-only analytics
+        Route::delete('{status}', [StatusController::class, 'destroy']);
+    });
+    Route::get('users/{user}/statuses', [StatusController::class, 'userStatuses']);
+
+    // ─── Follow requests / friendships ──────────────────────────────────────────
+    Route::prefix('follow-requests')->group(function () {
+        Route::get('/', [FollowRequestController::class, 'index']);          // incoming inbox
+        Route::get('outgoing', [FollowRequestController::class, 'outgoing']);
+        Route::get('count', [FollowRequestController::class, 'count']);
+        Route::post('{followRequest}/accept', [FollowRequestController::class, 'accept']);
+        Route::post('{followRequest}/reject', [FollowRequestController::class, 'reject']);
+    });
 });

@@ -149,6 +149,7 @@ onMounted(() => conversationsStore.fetchConversations());
 // Sidebar preview text — falls back to an attachment label when a message has
 // no body (pure image/file message).
 function messagePreview(msg) {
+  if (msg.type === 'post' || msg.shared_post_id) return '🔗 Shared a post';
   if (msg.body) return msg.body;
   const count = msg.attachments?.length || 0;
   if (count === 0) return '';

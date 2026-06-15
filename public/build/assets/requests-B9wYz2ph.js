@@ -1,0 +1,1 @@
+import{t as e}from"./client-Vmg58vJA.js";var t={incoming:t=>e.get(`/follow-requests`,{params:t}),outgoing:t=>e.get(`/follow-requests/outgoing`,{params:t}),count:()=>e.get(`/follow-requests/count`),accept:t=>e.post(`/follow-requests/${t}/accept`),reject:t=>e.post(`/follow-requests/${t}/reject`)};export{t};

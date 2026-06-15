@@ -82,11 +82,38 @@ class User extends Authenticatable
         return $this->hasMany(Post::class);
     }
 
+    public function statuses(): HasMany
+    {
+        return $this->hasMany(Status::class);
+    }
+
+    public function friends(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'friendships', 'user_id', 'friend_id')
+            ->withTimestamps();
+    }
+
+    public function sentFollowRequests(): HasMany
+    {
+        return $this->hasMany(FollowRequest::class, 'sender_id');
+    }
+
+    public function receivedFollowRequests(): HasMany
+    {
+        return $this->hasMany(FollowRequest::class, 'receiver_id');
+    }
+
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
     public function isFollowing(User $user): bool
     {
         return $this->following()->where('following_id', $user->id)->exists();
+    }
+
+    /** Mutual connection: a friendship row exists for this user → $user. */
+    public function isFriend(User $user): bool
+    {
+        return $this->friends()->where('friend_id', $user->id)->exists();
     }
 
     public function hasBlocked(User $user): bool

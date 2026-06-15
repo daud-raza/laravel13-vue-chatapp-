@@ -17,6 +17,7 @@ class Message extends Model
         'sender_id',
         'body',
         'type',
+        'shared_post_id',
         'metadata',
     ];
 
@@ -47,6 +48,11 @@ class Message extends Model
     public function attachments(): HasMany
     {
         return $this->hasMany(MessageAttachment::class);
+    }
+
+    public function sharedPost(): BelongsTo
+    {
+        return $this->belongsTo(Post::class, 'shared_post_id');
     }
 
     // ─── Helpers ──────────────────────────────────────────────────────────────

@@ -17,7 +17,7 @@ class MessageSent implements ShouldBroadcast
 
     public function __construct(public Message $message)
     {
-        $this->message->load(['sender', 'reads', 'attachments']);
+        $this->message->load(['sender', 'reads', 'attachments', 'sharedPost.user', 'sharedPost.attachments']);
     }
 
     public function broadcastOn(): array
@@ -59,7 +59,37 @@ class MessageSent implements ShouldBroadcast
                 'height'        => $a->height,
                 'created_at'    => $a->created_at->toIso8601String(),
             ])->values(),
+            'shared_post' => $this->sharedPostPayload(),
             'read_by' => $this->message->reads->pluck('user_id'),
+        ];
+    }
+
+    /** Minimal shared-post preview for the broadcast payload (null if absent/deleted). */
+    private function sharedPostPayload(): ?array
+    {
+        $post = $this->message->sharedPost;
+        if (!$post) {
+            return null;
+        }
+
+        return [
+            'id'             => $post->id,
+            'content'        => $post->content,
+            'created_at'     => $post->created_at->toIso8601String(),
+            'comments_count' => $post->comments_count ?? 0,
+            'user'           => $post->user ? [
+                'id'         => $post->user->id,
+                'name'       => $post->user->name,
+                'username'   => $post->user->username,
+                'avatar_url' => $post->user->avatar_url,
+            ] : null,
+            'attachments'    => $post->attachments->map(fn ($a) => [
+                'id'        => $a->id,
+                'kind'      => $a->kind,
+                'url'       => $a->url,
+                'file_name' => $a->file_name,
+                'file_size' => $a->file_size,
+            ])->values(),
         ];
     }
 }

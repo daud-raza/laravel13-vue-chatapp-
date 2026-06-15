@@ -7,13 +7,16 @@
       <button v-if="isGroup" @click="showGroupInfo = true" class="shrink-0">
         <GroupAvatar :group="activeConversation" size="md" />
       </button>
-      <RouterLink v-else-if="otherUser" :to="`/users/${otherUser.id}`" class="shrink-0">
-        <div class="relative">
-          <UserAvatar :user="otherUser" size="md" />
+      <button v-else-if="otherUser" type="button" @click="onAvatarClick" class="shrink-0">
+        <div class="relative rounded-full"
+          :class="otherHasStatus ? 'p-[2px] bg-gradient-to-tr from-indigo-500 to-pink-500' : ''">
+          <span :class="otherHasStatus ? 'block bg-white rounded-full p-[1.5px]' : ''">
+            <UserAvatar :user="otherUser" size="md" />
+          </span>
           <span v-if="otherUser.is_online"
             class="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full ring-2 ring-white"></span>
         </div>
-      </RouterLink>
+      </button>
 
       <!-- Name / status -->
       <div class="flex-1 min-w-0">
@@ -107,6 +110,7 @@
           :is-group="isGroup"
           :highlight="isSearching ? searchQuery.trim() : ''"
           @delete="handleDeleteMessage"
+          @open-post="openSharedPost"
         />
       </template>
 
@@ -122,6 +126,14 @@
     <!-- Shared media / documents / links -->
     <SharedMediaModal :open="showSharedMedia" :conversation-id="conversationId" @close="showSharedMedia = false" />
 
+    <!-- Status viewer (opened from the header avatar) -->
+    <StatusViewer :open="statusViewer.viewerOpen.value" :groups="statusViewer.groups.value"
+      :start-group="0" @close="onStatusViewerClose" />
+
+    <!-- Shared-post detail (opened from a shared-post chat card) -->
+    <PostDetailModal :open="showSharedPost" :post-id="sharedPostId" :initial-post="sharedPostData"
+      @close="showSharedPost = false" />
+
     <!-- Group info -->
     <GroupInfoModal v-if="isGroup" :open="showGroupInfo" :group-id="conversationId" @close="showGroupInfo = false" />
   </div>
@@ -129,7 +141,7 @@
 
 <script setup>
 import { ref, computed, watch, onUnmounted, nextTick, h } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import { useAuthStore }          from '@/stores/auth.js';
 import { useMessagesStore }      from '@/stores/messages.js';
 import { useConversationsStore } from '@/stores/conversations.js';
@@ -137,13 +149,17 @@ import { useWallpaperStore }     from '@/stores/wallpaper.js';
 import { messagesApi }           from '@/api/conversations.js';
 import UserAvatar      from '@/components/ui/UserAvatar.vue';
 import MessageBubble   from '@/components/chat/MessageBubble.vue';
+import PostDetailModal from '@/components/post/PostDetailModal.vue';
 import MessageInput    from '@/components/chat/MessageInput.vue';
 import TypingIndicator from '@/components/chat/TypingIndicator.vue';
 import WallpaperPicker from '@/components/chat/WallpaperPicker.vue';
 import SharedMediaModal from '@/components/chat/SharedMediaModal.vue';
+import StatusViewer    from '@/components/status/StatusViewer.vue';
 import GroupAvatar     from '@/components/group/GroupAvatar.vue';
 import GroupInfoModal  from '@/components/group/GroupInfoModal.vue';
 import { useEchoChannel } from '@/composables/useEchoChannel.js';
+import { useUserStatusViewer } from '@/composables/useUserStatusViewer.js';
+import { statusesApi } from '@/api/statuses.js';
 
 // Inline header button component. Uses a render function (h) rather than a
 // string `template`, because the app uses the runtime-only Vue build (no
@@ -163,16 +179,22 @@ const HeaderBtn = {
 
 const props = defineProps({ conversationId: { type: Number, required: true } });
 
+const router             = useRouter();
 const authStore          = useAuthStore();
 const messagesStore      = useMessagesStore();
 const conversationsStore = useConversationsStore();
 const wallpaperStore     = useWallpaperStore();
+const statusViewer       = useUserStatusViewer();
 
 const messagesContainer = ref(null);
 const loadingMore       = ref(false);
 const showWallpaper     = ref(false);
 const showGroupInfo     = ref(false);
 const showSharedMedia   = ref(false);
+const otherHasStatus    = ref(false);   // gradient ring on the header avatar
+const showSharedPost    = ref(false);
+const sharedPostId      = ref(null);
+const sharedPostData    = ref(null);
 
 // ── In-chat message search (this conversation only, client-side) ─────────────
 const searchOpen     = ref(false);
@@ -219,14 +241,49 @@ const backgroundStyle = computed(() => {
 watch(() => props.conversationId, async (id) => {
   // Reset any active search when switching conversations.
   closeSearch();
+  otherHasStatus.value = false;
+  statusViewer.close();
   if (id) {
     wallpaperStore.fetch(id).catch(() => {});
     await conversationsStore.fetchConversation(id);
     await messagesStore.fetchMessages(id);
     await markRead();
     await nextTick(scrollToBottom);
+    checkOtherStatus();
   }
 }, { immediate: true });
+
+// Whether the chat partner has UNSEEN active statuses (rings the avatar). A
+// fully-seen status keeps the avatar but drops the gradient ring.
+async function checkOtherStatus() {
+  const id = otherUser.value?.id;
+  if (!id) return;
+  try {
+    const { data } = await statusesApi.userStatuses(id);
+    const statuses = data.data || [];
+    otherHasStatus.value = statuses.some(s => !s.seen);
+  } catch {
+    otherHasStatus.value = false;
+  }
+}
+
+// Avatar click → open the partner's status viewer, or fall back to their profile.
+async function onAvatarClick() {
+  const id = otherUser.value?.id;
+  if (!id) return;
+  const opened = await statusViewer.openForUser(id);
+  if (!opened) router.push(`/users/${id}`);
+}
+
+// When the viewer closes, derive the ring from the (locally-updated) group the
+// viewer just showed — avoids a re-fetch race against the view-marking POSTs.
+function onStatusViewerClose() {
+  const group = statusViewer.groups.value[0];
+  if (group) {
+    otherHasStatus.value = group.statuses.some(s => !s.seen);
+  }
+  statusViewer.close();
+}
 
 async function markRead() {
   await messagesApi.markRead(props.conversationId).catch(() => {});
@@ -255,6 +312,15 @@ async function loadMore() {
 async function handleDeleteMessage(msgId) {
   await messagesApi.delete(msgId);
   messagesStore.deleteMessage(props.conversationId, msgId);
+}
+
+// Open a shared post in a detail modal — reuse the message's embedded post data
+// when present (no extra fetch), else fetch by id.
+function openSharedPost(postId) {
+  const msg = messages.value.find(m => m.shared_post?.id === postId);
+  sharedPostData.value = msg?.shared_post ?? null;
+  sharedPostId.value = postId;
+  showSharedPost.value = true;
 }
 
 function formatDate(dateStr) {

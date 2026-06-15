@@ -15,9 +15,13 @@
         <RouterLink
           v-for="link in navLinks" :key="link.to"
           :to="link.to" :title="link.label"
-          :class="['w-10 h-10 flex items-center justify-center rounded-xl transition-colors',
+          :class="['relative w-10 h-10 flex items-center justify-center rounded-xl transition-colors',
             isActive(link.to) ? 'bg-indigo-500 text-white' : 'text-indigo-300 hover:text-white hover:bg-indigo-700']">
           <span class="w-5 h-5" v-html="link.icon"></span>
+          <span v-if="link.badge && requestsStore.pendingCount > 0"
+            class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-pink-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-[#1e1b4b]">
+            {{ requestsStore.pendingCount > 9 ? '9+' : requestsStore.pendingCount }}
+          </span>
         </RouterLink>
       </div>
 
@@ -50,14 +54,19 @@
 </template>
 
 <script setup>
+import { onMounted } from 'vue';
 import { useRouter, useRoute, RouterView, RouterLink } from 'vue-router';
 import { useAuthStore } from '@/stores/auth.js';
+import { useRequestsStore } from '@/stores/requests.js';
 import UserAvatar from '@/components/ui/UserAvatar.vue';
 import { useOnlinePresence } from '@/composables/useOnlinePresence.js';
 
-const router    = useRouter();
-const route     = useRoute();
-const authStore = useAuthStore();
+const router        = useRouter();
+const route         = useRoute();
+const authStore     = useAuthStore();
+const requestsStore = useRequestsStore();
+
+onMounted(() => requestsStore.fetchCount());
 
 useOnlinePresence();
 
@@ -75,12 +84,14 @@ const icons = {
   following: SVG(`<path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />`),
   profile:   SVG(`<path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />`),
   posts:     SVG(`<path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />`),
+  requests:  SVG(`<path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.766z" />`),
   logout:    SVG(`<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />`),
 };
 
 const navLinks = [
   { to: '/chat',      label: 'Messages',  icon: icons.messages },
   { to: '/posts',     label: 'Posts',     icon: icons.posts },
+  { to: '/requests',  label: 'Requests',  icon: icons.requests, badge: true },
   { to: '/groups',    label: 'Groups',    icon: icons.groups },
   { to: '/users',     label: 'People',    icon: icons.people },
   { to: '/following', label: 'Following', icon: icons.following },

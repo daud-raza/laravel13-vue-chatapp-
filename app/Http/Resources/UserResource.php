@@ -25,6 +25,8 @@ class UserResource extends JsonResource
             // Relationship context (only when loaded)
             'is_following'    => $this->when($authUser && isset($this->is_following), (bool) $this->is_following),
             'is_blocked'      => $this->when($authUser && isset($this->is_blocked), (bool) $this->is_blocked),
+            // 'self' | 'friends' | 'request_sent' | 'request_received' | 'none'
+            'friendship_status' => $this->when($authUser && isset($this->friendship_status), fn () => $this->friendship_status),
             'followers_count' => $this->whenCounted('followers'),
             'following_count' => $this->whenCounted('following'),
         ];

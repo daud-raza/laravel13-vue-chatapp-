@@ -19,6 +19,13 @@ export const postsApi = {
         });
     },
 
+    // Likes
+    toggleLike: (postId) => client.post(`/posts/${postId}/like`),
+
+    // Sharing
+    share:      (postId, payload) => client.post(`/posts/${postId}/share`, payload),
+    sharedByToken: (token)       => client.get(`/shared-posts/${token}`),
+
     // Comments
     comments:      (postId, params)  => client.get(`/posts/${postId}/comments`, { params }),
     addComment:    (postId, comment) => client.post(`/posts/${postId}/comments`, { comment }),
