@@ -2,10 +2,10 @@
   <!-- Own messages: pushed right, no avatar -->
   <div v-if="isOwn" class="flex justify-end mb-1 group">
     <div class="flex flex-col items-end max-w-xs lg:max-w-md xl:max-w-lg">
-      <div class="relative px-3.5 py-2 rounded-2xl rounded-br-sm shadow-sm text-sm leading-relaxed"
+      <div class="relative px-3.5 py-2 rounded-2xl rounded-br-sm shadow-sm text-sm leading-relaxed whitespace-pre-wrap break-words"
         :class="message.is_deleted ? 'opacity-60 italic' : ''"
         :style="{ backgroundColor: bubble.own.bg, color: bubble.own.text }">
-        {{ message.body }}
+        <span v-html="renderedBody"></span>
         <!-- delete button -->
         <button v-if="!message.is_deleted"
           @click="$emit('delete', message.id)"
@@ -34,10 +34,10 @@
         {{ message.sender.name }}
       </span>
 
-      <div class="relative px-3.5 py-2 rounded-2xl rounded-bl-sm shadow-sm text-sm leading-relaxed"
+      <div class="relative px-3.5 py-2 rounded-2xl rounded-bl-sm shadow-sm text-sm leading-relaxed whitespace-pre-wrap break-words"
         :class="message.is_deleted ? 'opacity-60 italic' : ''"
         :style="{ backgroundColor: bubble.received.bg, color: bubble.received.text }">
-        {{ message.body }}
+        <span v-html="renderedBody"></span>
       </div>
 
       <!-- time -->
@@ -66,6 +66,8 @@ const props = defineProps({
       meta:     '#9ca3af',
     }),
   },
+  // Search term to highlight inside the message body ('' = no highlight).
+  highlight: { type: String, default: '' },
 });
 
 defineEmits(['delete']);
@@ -75,6 +77,63 @@ const authStore = useAuthStore();
 const isRead = computed(() => {
   if (!props.message.read_by) return false;
   return props.message.read_by.some(id => id !== authStore.user?.id);
+});
+
+// Escape HTML first — message bodies are user content and end up in v-html, so
+// everything must be escaped before we inject our own <a>/<mark> markup.
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Matches http(s):// and bare www. URLs. Trailing punctuation that is usually
+// sentence punctuation rather than part of the URL is trimmed off afterwards.
+const URL_RE = /\b(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi;
+
+// Turn detected URLs into safe links opening in a new tab. Operates on
+// already-HTML-escaped text. Multiple URLs in one message are all linked.
+function linkify(escapedText) {
+  return escapedText.replace(URL_RE, (match) => {
+    // Pull trailing punctuation out of the link (e.g. "see https://x.com.")
+    const trailing = match.match(/[.,!?;:)\]'"]+$/);
+    let url = match;
+    let tail = '';
+    if (trailing) {
+      tail = trailing[0];
+      url  = match.slice(0, -tail.length);
+    }
+    const href = url.startsWith('www.') ? `http://${url}` : url;
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="underline break-all hover:opacity-80">${url}</a>${tail}`;
+  });
+}
+
+// Single render path used for every bubble: escape → linkify → (optional)
+// highlight. Highlighting is applied to text segments only, never inside the
+// generated <a> tags, so links stay intact while search terms are marked.
+const renderedBody = computed(() => {
+  const escaped = escapeHtml(props.message.body || '');
+  let html = linkify(escaped);
+
+  const term = props.highlight.trim();
+  if (term) {
+    const re = new RegExp(`(${escapeRegExp(escapeHtml(term))})`, 'gi');
+    // Split on anchor tags so we only highlight the surrounding text.
+    html = html
+      .split(/(<a\b[^>]*>.*?<\/a>)/gi)
+      .map(part => part.startsWith('<a')
+        ? part
+        : part.replace(re, '<mark class="bg-yellow-200 text-inherit rounded px-0.5">$1</mark>'))
+      .join('');
+  }
+  return html;
 });
 
 function formatTime(dateStr) {
