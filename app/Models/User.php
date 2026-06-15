@@ -77,6 +77,11 @@ class User extends Authenticatable
         return $this->hasMany(Message::class, 'sender_id');
     }
 
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
     public function isFollowing(User $user): bool

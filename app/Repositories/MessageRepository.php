@@ -13,7 +13,7 @@ class MessageRepository implements MessageRepositoryInterface
 {
     public function getConversationMessages(int $conversationId, int $perPage = 30): CursorPaginator
     {
-        return Message::with(['sender', 'reads'])
+        return Message::with(['sender', 'reads', 'attachments'])
             ->where('conversation_id', $conversationId)
             ->latest()
             ->cursorPaginate($perPage);
@@ -30,6 +30,11 @@ class MessageRepository implements MessageRepositoryInterface
                 'metadata'        => $dto->metadata,
             ]);
 
+            // Persist any attachments (already stored on disk by the service).
+            if (!empty($dto->attachments)) {
+                $message->attachments()->createMany($dto->attachments);
+            }
+
             // Update conversation's last_message_at
             $message->conversation()->update(['last_message_at' => now()]);
 
@@ -40,7 +45,7 @@ class MessageRepository implements MessageRepositoryInterface
                 'read_at'    => now(),
             ]);
 
-            return $message->load(['sender', 'reads']);
+            return $message->load(['sender', 'reads', 'attachments']);
         });
     }
 
@@ -68,6 +73,6 @@ class MessageRepository implements MessageRepositoryInterface
 
     public function findById(int $id): ?Message
     {
-        return Message::with(['sender', 'reads'])->find($id);
+        return Message::with(['sender', 'reads', 'attachments'])->find($id);
     }
 }

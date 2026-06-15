@@ -56,6 +56,11 @@ const routes = [
                 component: () => import('@/pages/groups/GroupsPage.vue'),
             },
             {
+                path: 'posts',
+                name: 'posts',
+                component: () => import('@/pages/posts/PostsPage.vue'),
+            },
+            {
                 path: 'users/:id',
                 name: 'users.show',
                 component: () => import('@/pages/users/UserProfilePage.vue'),

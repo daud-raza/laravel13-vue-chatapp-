@@ -51,6 +51,24 @@ export const useMessagesStore = defineStore('messages', () => {
         return message;
     }
 
+    // Send a message with file attachments (multipart). `onProgress` receives a
+    // 0–100 percentage for the upload progress bar.
+    async function sendMessageWithFiles(conversationId, { body = '', files = [] }, onProgress) {
+        const { data } = await messagesApi.sendWithAttachments(
+            conversationId,
+            { body, files },
+            (evt) => {
+                if (onProgress && evt.total) {
+                    onProgress(Math.round((evt.loaded / evt.total) * 100));
+                }
+            }
+        );
+        const message = data.message;
+        appendMessage(conversationId, message);
+        useConversationsStore().updateLastMessage(conversationId, message);
+        return message;
+    }
+
     function appendMessage(conversationId, message) {
         if (!messagesByConv.value[conversationId]) {
             messagesByConv.value[conversationId] = [];
@@ -111,6 +129,7 @@ export const useMessagesStore = defineStore('messages', () => {
         getMessages,
         fetchMessages,
         sendMessage,
+        sendMessageWithFiles,
         appendMessage,
         markMessagesRead,
         deleteMessage,

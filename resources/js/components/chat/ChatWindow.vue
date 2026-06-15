@@ -39,6 +39,12 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
           </svg>
         </HeaderBtn>
+        <!-- Shared media, documents & links -->
+        <HeaderBtn title="Shared content" @click="showSharedMedia = true">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 4.5h16.5a1.5 1.5 0 011.5 1.5v12a1.5 1.5 0 01-1.5 1.5H3.75a1.5 1.5 0 01-1.5-1.5V6a1.5 1.5 0 011.5-1.5zm6 5.25a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
+          </svg>
+        </HeaderBtn>
         <!-- Wallpaper -->
         <HeaderBtn title="Wallpaper" @click="showWallpaper = true">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
@@ -113,6 +119,9 @@
     <!-- Wallpaper picker -->
     <WallpaperPicker :open="showWallpaper" :conversation-id="conversationId" @close="showWallpaper = false" />
 
+    <!-- Shared media / documents / links -->
+    <SharedMediaModal :open="showSharedMedia" :conversation-id="conversationId" @close="showSharedMedia = false" />
+
     <!-- Group info -->
     <GroupInfoModal v-if="isGroup" :open="showGroupInfo" :group-id="conversationId" @close="showGroupInfo = false" />
   </div>
@@ -131,6 +140,7 @@ import MessageBubble   from '@/components/chat/MessageBubble.vue';
 import MessageInput    from '@/components/chat/MessageInput.vue';
 import TypingIndicator from '@/components/chat/TypingIndicator.vue';
 import WallpaperPicker from '@/components/chat/WallpaperPicker.vue';
+import SharedMediaModal from '@/components/chat/SharedMediaModal.vue';
 import GroupAvatar     from '@/components/group/GroupAvatar.vue';
 import GroupInfoModal  from '@/components/group/GroupInfoModal.vue';
 import { useEchoChannel } from '@/composables/useEchoChannel.js';
@@ -162,6 +172,7 @@ const messagesContainer = ref(null);
 const loadingMore       = ref(false);
 const showWallpaper     = ref(false);
 const showGroupInfo     = ref(false);
+const showSharedMedia   = ref(false);
 
 // ── In-chat message search (this conversation only, client-side) ─────────────
 const searchOpen     = ref(false);

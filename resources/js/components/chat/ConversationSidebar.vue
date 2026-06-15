@@ -88,7 +88,7 @@
               <template v-if="isTypingInConv(conv.id)">
                 <span class="text-indigo-500 italic">typing …</span>
               </template>
-              <template v-else-if="conv.latest_message">{{ conv.latest_message.body }}</template>
+              <template v-else-if="conv.latest_message">{{ messagePreview(conv.latest_message) }}</template>
               <template v-else-if="conv.is_group">{{ conv.members_count }} members</template>
               <template v-else>No messages yet</template>
             </p>
@@ -145,6 +145,16 @@ function isTypingInConv(convId) {
 }
 
 onMounted(() => conversationsStore.fetchConversations());
+
+// Sidebar preview text — falls back to an attachment label when a message has
+// no body (pure image/file message).
+function messagePreview(msg) {
+  if (msg.body) return msg.body;
+  const count = msg.attachments?.length || 0;
+  if (count === 0) return '';
+  if (msg.type === 'image') return count > 1 ? `📷 ${count} photos` : '📷 Photo';
+  return count > 1 ? `📎 ${count} files` : '📎 Attachment';
+}
 
 function formatTime(dateStr) {
   if (!dateStr) return '';

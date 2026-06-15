@@ -9,13 +9,17 @@ use App\Http\Requests\Chat\SendMessageRequest;
 use App\Http\Requests\Chat\TypingRequest;
 use App\Http\Resources\MessageResource;
 use App\Models\Message;
+use App\Services\AttachmentService;
 use App\Services\ChatService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class MessageController extends Controller
 {
-    public function __construct(private readonly ChatService $chatService) {}
+    public function __construct(
+        private readonly ChatService $chatService,
+        private readonly AttachmentService $attachmentService,
+    ) {}
 
     public function index(Request $request, int $conversation): JsonResponse
     {
@@ -35,13 +39,27 @@ class MessageController extends Controller
 
     public function store(SendMessageRequest $request, int $conversation): JsonResponse
     {
-        $dto = SendMessageDTO::fromArray(
-            $request->validated(),
-            $conversation,
-            $request->user()->id
-        );
+        // Store any uploaded files first. We hold the prepared attribute arrays
+        // so they can be rolled back if message creation fails downstream.
+        $storedAttachments = [];
+        foreach ($request->file('attachments', []) as $file) {
+            $storedAttachments[] = $this->attachmentService->storeForConversation($file, $conversation);
+        }
 
-        $message = $this->chatService->sendMessage($dto);
+        try {
+            $dto = SendMessageDTO::fromArray(
+                $request->validated(),
+                $conversation,
+                $request->user()->id,
+                $storedAttachments
+            );
+
+            $message = $this->chatService->sendMessage($dto);
+        } catch (\Throwable $e) {
+            // Authorization / persistence failed — remove orphaned files.
+            $this->attachmentService->rollback($storedAttachments);
+            throw $e;
+        }
 
         return response()->json([
             'message' => new MessageResource($message),

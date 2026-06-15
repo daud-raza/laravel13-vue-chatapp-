@@ -1,17 +1,17 @@
 {
-  "_BaseButton-D1NruLJI.js": {
-    "file": "assets/BaseButton-D1NruLJI.js",
+  "_BaseButton-Bepmr7mp.js": {
+    "file": "assets/BaseButton-Bepmr7mp.js",
     "name": "BaseButton",
     "imports": [
       "resources/js/app.js"
     ]
   },
-  "_BaseConfirmDialog-Bs7s2_sk.js": {
-    "file": "assets/BaseConfirmDialog-Bs7s2_sk.js",
+  "_BaseConfirmDialog-BmeAGJot.js": {
+    "file": "assets/BaseConfirmDialog-BmeAGJot.js",
     "name": "BaseConfirmDialog",
     "imports": [
       "resources/js/app.js",
-      "_BaseButton-D1NruLJI.js"
+      "_BaseButton-Bepmr7mp.js"
     ],
     "css": [
       "assets/BaseConfirmDialog-DAw8mlNP.css"
@@ -21,87 +21,95 @@
     "file": "assets/BaseConfirmDialog-DAw8mlNP.css",
     "src": "_BaseConfirmDialog-DAw8mlNP.css"
   },
-  "_BaseInput-sie_0HmG.js": {
-    "file": "assets/BaseInput-sie_0HmG.js",
+  "_BaseInput-Bt90M3x6.js": {
+    "file": "assets/BaseInput-Bt90M3x6.js",
     "name": "BaseInput",
     "imports": [
       "resources/js/app.js"
     ]
   },
-  "_GroupInfoModal-BPmcUXGp.js": {
-    "file": "assets/GroupInfoModal-BPmcUXGp.js",
-    "name": "GroupInfoModal",
+  "_CommentsModal-Jw_7_AD6.js": {
+    "file": "assets/CommentsModal-Jw_7_AD6.js",
+    "name": "CommentsModal",
     "imports": [
-      "_BaseConfirmDialog-Bs7s2_sk.js",
       "resources/js/app.js",
-      "_users-Bdp0K5Kz.js",
-      "_BaseButton-D1NruLJI.js",
-      "_BaseInput-sie_0HmG.js",
-      "_UserAvatar-vfuKJr2t.js"
-    ],
-    "css": [
-      "assets/GroupInfoModal-BbrpOir9.css"
+      "_UserAvatar-DA2GqtoS.js"
     ]
   },
   "_GroupInfoModal-BbrpOir9.css": {
     "file": "assets/GroupInfoModal-BbrpOir9.css",
     "src": "_GroupInfoModal-BbrpOir9.css"
   },
-  "_UserAvatar-vfuKJr2t.js": {
-    "file": "assets/UserAvatar-vfuKJr2t.js",
+  "_GroupInfoModal-CTPZuwP-.js": {
+    "file": "assets/GroupInfoModal-CTPZuwP-.js",
+    "name": "GroupInfoModal",
+    "imports": [
+      "_BaseConfirmDialog-BmeAGJot.js",
+      "resources/js/app.js",
+      "_users-DI6xyYbZ.js",
+      "_BaseButton-Bepmr7mp.js",
+      "_BaseInput-Bt90M3x6.js",
+      "_UserAvatar-DA2GqtoS.js"
+    ],
+    "css": [
+      "assets/GroupInfoModal-BbrpOir9.css"
+    ]
+  },
+  "_UserAvatar-DA2GqtoS.js": {
+    "file": "assets/UserAvatar-DA2GqtoS.js",
     "name": "UserAvatar",
     "imports": [
       "resources/js/app.js"
     ]
   },
-  "_UserListItem-DJ5_GnKR.js": {
-    "file": "assets/UserListItem-DJ5_GnKR.js",
+  "_UserListItem-CfWRkZvg.js": {
+    "file": "assets/UserListItem-CfWRkZvg.js",
     "name": "UserListItem",
     "imports": [
       "resources/js/app.js",
-      "_UserAvatar-vfuKJr2t.js"
+      "_UserAvatar-DA2GqtoS.js"
     ]
   },
-  "_conversations-OCbDsLu3.js": {
-    "file": "assets/conversations-OCbDsLu3.js",
+  "_conversations-BRPrcXIw.js": {
+    "file": "assets/conversations-BRPrcXIw.js",
     "name": "conversations",
     "imports": [
       "resources/js/app.js",
-      "_conversations-r-RpaJG2.js"
+      "_conversations-wncvKEfC.js"
     ]
   },
-  "_conversations-r-RpaJG2.js": {
-    "file": "assets/conversations-r-RpaJG2.js",
+  "_conversations-wncvKEfC.js": {
+    "file": "assets/conversations-wncvKEfC.js",
     "name": "conversations",
     "imports": [
       "resources/js/app.js"
     ]
   },
-  "_users-Bdp0K5Kz.js": {
-    "file": "assets/users-Bdp0K5Kz.js",
+  "_users-CgpSV35X.js": {
+    "file": "assets/users-CgpSV35X.js",
+    "name": "users",
+    "imports": [
+      "resources/js/app.js",
+      "_users-DI6xyYbZ.js"
+    ]
+  },
+  "_users-DI6xyYbZ.js": {
+    "file": "assets/users-DI6xyYbZ.js",
     "name": "users",
     "imports": [
       "resources/js/app.js"
     ]
   },
-  "_users-D_1TDi1D.js": {
-    "file": "assets/users-D_1TDi1D.js",
-    "name": "users",
-    "imports": [
-      "resources/js/app.js",
-      "_users-Bdp0K5Kz.js"
-    ]
-  },
-  "_wallpaper-CT_TVGc1.js": {
-    "file": "assets/wallpaper-CT_TVGc1.js",
+  "_wallpaper-atZdBtmD.js": {
+    "file": "assets/wallpaper-atZdBtmD.js",
     "name": "wallpaper",
     "imports": [
       "resources/js/app.js",
-      "_conversations-r-RpaJG2.js"
+      "_conversations-wncvKEfC.js"
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-uSGqWvSL.js",
+    "file": "assets/app-D-3F6XnN.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -113,6 +121,7 @@
       "resources/js/pages/users/UserListPage.vue",
       "resources/js/pages/users/MyFollowingPage.vue",
       "resources/js/pages/groups/GroupsPage.vue",
+      "resources/js/pages/posts/PostsPage.vue",
       "resources/js/pages/users/UserProfilePage.vue",
       "resources/js/pages/users/FollowersPage.vue",
       "resources/js/pages/users/FollowingPage.vue",
@@ -120,159 +129,173 @@
       "resources/js/pages/auth/ChangePasswordPage.vue"
     ],
     "css": [
-      "assets/app-1tpug8-j.css"
+      "assets/app-DJuc5OOP.css"
     ]
   },
   "resources/js/components/layout/AppLayout.vue": {
-    "file": "assets/AppLayout-DqkRAFNv.js",
+    "file": "assets/AppLayout-BKZlUUVb.js",
     "name": "AppLayout",
     "src": "resources/js/components/layout/AppLayout.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_UserAvatar-vfuKJr2t.js",
-      "_users-D_1TDi1D.js"
+      "_UserAvatar-DA2GqtoS.js",
+      "_users-CgpSV35X.js"
     ]
   },
   "resources/js/pages/auth/ChangePasswordPage.vue": {
-    "file": "assets/ChangePasswordPage-CzZ2H9Qc.js",
+    "file": "assets/ChangePasswordPage-C88azRka.js",
     "name": "ChangePasswordPage",
     "src": "resources/js/pages/auth/ChangePasswordPage.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_BaseButton-D1NruLJI.js",
-      "_BaseInput-sie_0HmG.js"
+      "_BaseButton-Bepmr7mp.js",
+      "_BaseInput-Bt90M3x6.js"
     ]
   },
   "resources/js/pages/auth/LoginPage.vue": {
-    "file": "assets/LoginPage-CPeb5Ksv.js",
+    "file": "assets/LoginPage-aLZ07E1F.js",
     "name": "LoginPage",
     "src": "resources/js/pages/auth/LoginPage.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_BaseButton-D1NruLJI.js",
-      "_BaseInput-sie_0HmG.js"
+      "_BaseButton-Bepmr7mp.js",
+      "_BaseInput-Bt90M3x6.js"
     ]
   },
   "resources/js/pages/auth/ProfilePage.vue": {
-    "file": "assets/ProfilePage-DS3p0_RB.js",
+    "file": "assets/ProfilePage-D4aWySsT.js",
     "name": "ProfilePage",
     "src": "resources/js/pages/auth/ProfilePage.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_BaseButton-D1NruLJI.js",
-      "_BaseInput-sie_0HmG.js",
-      "_UserAvatar-vfuKJr2t.js",
-      "_wallpaper-CT_TVGc1.js"
+      "_BaseButton-Bepmr7mp.js",
+      "_BaseInput-Bt90M3x6.js",
+      "_UserAvatar-DA2GqtoS.js",
+      "_wallpaper-atZdBtmD.js"
     ]
   },
   "resources/js/pages/auth/RegisterPage.vue": {
-    "file": "assets/RegisterPage-90Zntt_G.js",
+    "file": "assets/RegisterPage-oG5eDhX-.js",
     "name": "RegisterPage",
     "src": "resources/js/pages/auth/RegisterPage.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_BaseButton-D1NruLJI.js",
-      "_BaseInput-sie_0HmG.js"
+      "_BaseButton-Bepmr7mp.js",
+      "_BaseInput-Bt90M3x6.js"
     ]
   },
   "resources/js/pages/chat/ChatPage.vue": {
-    "file": "assets/ChatPage-CQJ0Oi7-.js",
+    "file": "assets/ChatPage-BHALqi7F.js",
     "name": "ChatPage",
     "src": "resources/js/pages/chat/ChatPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_BaseConfirmDialog-Bs7s2_sk.js",
+      "_BaseConfirmDialog-BmeAGJot.js",
       "resources/js/app.js",
-      "_conversations-r-RpaJG2.js",
-      "_GroupInfoModal-BPmcUXGp.js",
-      "_UserAvatar-vfuKJr2t.js",
-      "_conversations-OCbDsLu3.js",
-      "_wallpaper-CT_TVGc1.js"
+      "_conversations-wncvKEfC.js",
+      "_GroupInfoModal-CTPZuwP-.js",
+      "_UserAvatar-DA2GqtoS.js",
+      "_conversations-BRPrcXIw.js",
+      "_wallpaper-atZdBtmD.js"
     ],
     "css": [
-      "assets/ChatPage-BIIO4hvB.css"
+      "assets/ChatPage-DdOVjLKM.css"
     ]
   },
   "resources/js/pages/groups/GroupsPage.vue": {
-    "file": "assets/GroupsPage-BYxL5mZP.js",
+    "file": "assets/GroupsPage-ApgmJCqM.js",
     "name": "GroupsPage",
     "src": "resources/js/pages/groups/GroupsPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_BaseConfirmDialog-Bs7s2_sk.js",
+      "_BaseConfirmDialog-BmeAGJot.js",
       "resources/js/app.js",
-      "_GroupInfoModal-BPmcUXGp.js",
-      "_BaseButton-D1NruLJI.js",
-      "_BaseInput-sie_0HmG.js"
+      "_GroupInfoModal-CTPZuwP-.js",
+      "_BaseButton-Bepmr7mp.js",
+      "_BaseInput-Bt90M3x6.js"
     ],
     "css": [
       "assets/GroupsPage-BIfdPnuH.css"
     ]
   },
+  "resources/js/pages/posts/PostsPage.vue": {
+    "file": "assets/PostsPage-BipjmdW_.js",
+    "name": "PostsPage",
+    "src": "resources/js/pages/posts/PostsPage.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_BaseConfirmDialog-BmeAGJot.js",
+      "resources/js/app.js",
+      "_CommentsModal-Jw_7_AD6.js",
+      "_UserAvatar-DA2GqtoS.js"
+    ]
+  },
   "resources/js/pages/users/FollowersPage.vue": {
-    "file": "assets/FollowersPage-Cx6Jl63W.js",
+    "file": "assets/FollowersPage-CHYJjffJ.js",
     "name": "FollowersPage",
     "src": "resources/js/pages/users/FollowersPage.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_UserListItem-DJ5_GnKR.js",
-      "_users-D_1TDi1D.js"
+      "_UserListItem-CfWRkZvg.js",
+      "_users-CgpSV35X.js"
     ]
   },
   "resources/js/pages/users/FollowingPage.vue": {
-    "file": "assets/FollowingPage-gBqZ_5bo.js",
+    "file": "assets/FollowingPage-7rmiB6Ad.js",
     "name": "FollowingPage",
     "src": "resources/js/pages/users/FollowingPage.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_UserListItem-DJ5_GnKR.js",
-      "_users-D_1TDi1D.js"
+      "_UserListItem-CfWRkZvg.js",
+      "_users-CgpSV35X.js"
     ]
   },
   "resources/js/pages/users/MyFollowingPage.vue": {
-    "file": "assets/MyFollowingPage-0X1wxD-q.js",
+    "file": "assets/MyFollowingPage-Wn7CRy49.js",
     "name": "MyFollowingPage",
     "src": "resources/js/pages/users/MyFollowingPage.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_BaseConfirmDialog-Bs7s2_sk.js",
+      "_BaseConfirmDialog-BmeAGJot.js",
       "resources/js/app.js",
-      "_BaseButton-D1NruLJI.js",
-      "_UserAvatar-vfuKJr2t.js",
-      "_users-D_1TDi1D.js"
+      "_BaseButton-Bepmr7mp.js",
+      "_UserAvatar-DA2GqtoS.js",
+      "_users-CgpSV35X.js"
     ]
   },
   "resources/js/pages/users/UserListPage.vue": {
-    "file": "assets/UserListPage-BKD-AiRt.js",
+    "file": "assets/UserListPage-BNeVkg6b.js",
     "name": "UserListPage",
     "src": "resources/js/pages/users/UserListPage.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_BaseButton-D1NruLJI.js",
-      "_UserAvatar-vfuKJr2t.js",
-      "_conversations-OCbDsLu3.js",
-      "_users-D_1TDi1D.js"
+      "_BaseButton-Bepmr7mp.js",
+      "_UserAvatar-DA2GqtoS.js",
+      "_conversations-BRPrcXIw.js",
+      "_users-CgpSV35X.js"
     ]
   },
   "resources/js/pages/users/UserProfilePage.vue": {
-    "file": "assets/UserProfilePage-Cq2-o14R.js",
+    "file": "assets/UserProfilePage-D6K7Q0Tf.js",
     "name": "UserProfilePage",
     "src": "resources/js/pages/users/UserProfilePage.vue",
     "isDynamicEntry": true,
     "imports": [
+      "_BaseConfirmDialog-BmeAGJot.js",
       "resources/js/app.js",
-      "_BaseButton-D1NruLJI.js",
-      "_UserAvatar-vfuKJr2t.js",
-      "_conversations-OCbDsLu3.js",
-      "_users-D_1TDi1D.js"
+      "_CommentsModal-Jw_7_AD6.js",
+      "_BaseButton-Bepmr7mp.js",
+      "_UserAvatar-DA2GqtoS.js",
+      "_conversations-BRPrcXIw.js",
+      "_users-CgpSV35X.js"
     ]
   }
 }

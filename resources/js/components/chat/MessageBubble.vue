@@ -5,7 +5,8 @@
       <div class="relative px-3.5 py-2 rounded-2xl rounded-br-sm shadow-sm text-sm leading-relaxed whitespace-pre-wrap break-words"
         :class="message.is_deleted ? 'opacity-60 italic' : ''"
         :style="{ backgroundColor: bubble.own.bg, color: bubble.own.text }">
-        <span v-html="renderedBody"></span>
+        <span v-if="hasBody" v-html="renderedBody"></span>
+        <MessageAttachments v-if="!message.is_deleted" :attachments="attachments" :has-body="hasBody" />
         <!-- delete button -->
         <button v-if="!message.is_deleted"
           @click="$emit('delete', message.id)"
@@ -37,7 +38,8 @@
       <div class="relative px-3.5 py-2 rounded-2xl rounded-bl-sm shadow-sm text-sm leading-relaxed whitespace-pre-wrap break-words"
         :class="message.is_deleted ? 'opacity-60 italic' : ''"
         :style="{ backgroundColor: bubble.received.bg, color: bubble.received.text }">
-        <span v-html="renderedBody"></span>
+        <span v-if="hasBody" v-html="renderedBody"></span>
+        <MessageAttachments v-if="!message.is_deleted" :attachments="attachments" :has-body="hasBody" />
       </div>
 
       <!-- time -->
@@ -52,6 +54,7 @@
 import { computed } from 'vue';
 import { useAuthStore } from '@/stores/auth.js';
 import UserAvatar from '@/components/ui/UserAvatar.vue';
+import MessageAttachments from '@/components/chat/MessageAttachments.vue';
 
 const props = defineProps({
   message:  { type: Object, required: true },
@@ -73,6 +76,9 @@ const props = defineProps({
 defineEmits(['delete']);
 
 const authStore = useAuthStore();
+
+const attachments = computed(() => props.message.attachments || []);
+const hasBody     = computed(() => !!(props.message.body && props.message.body.length));
 
 const isRead = computed(() => {
   if (!props.message.read_by) return false;

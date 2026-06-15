@@ -20,6 +20,7 @@ class MessageResource extends JsonResource
             'created_at'      => $this->created_at->toIso8601String(),
             'updated_at'      => $this->updated_at->toIso8601String(),
             'sender'          => new UserResource($this->whenLoaded('sender')),
+            'attachments'     => MessageAttachmentResource::collection($this->whenLoaded('attachments')),
             'read_by'         => $this->whenLoaded('reads', fn () => $this->reads->pluck('user_id')),
             'is_read'         => $this->when(
                 $request->user(),

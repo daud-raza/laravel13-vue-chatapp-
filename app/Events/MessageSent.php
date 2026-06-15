@@ -17,7 +17,7 @@ class MessageSent implements ShouldBroadcast
 
     public function __construct(public Message $message)
     {
-        $this->message->load(['sender', 'reads']);
+        $this->message->load(['sender', 'reads', 'attachments']);
     }
 
     public function broadcastOn(): array
@@ -48,6 +48,17 @@ class MessageSent implements ShouldBroadcast
                 'username'   => $this->message->sender->username,
                 'avatar_url' => $this->message->sender->avatar_url,
             ],
+            'attachments'     => $this->message->attachments->map(fn ($a) => [
+                'id'            => $a->id,
+                'kind'          => $a->kind,
+                'url'           => $a->url,
+                'original_name' => $a->original_name,
+                'mime_type'     => $a->mime_type,
+                'size'          => $a->size,
+                'width'         => $a->width,
+                'height'        => $a->height,
+                'created_at'    => $a->created_at->toIso8601String(),
+            ])->values(),
             'read_by' => $this->message->reads->pluck('user_id'),
         ];
     }

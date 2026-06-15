@@ -4,6 +4,9 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\GroupController;
 use App\Http\Controllers\Api\MessageController;
+use App\Http\Controllers\Api\PostCommentController;
+use App\Http\Controllers\Api\PostController;
+use App\Http\Controllers\Api\SharedMediaController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
@@ -63,6 +66,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
             Route::post('/read', [MessageController::class, 'markRead']);
             Route::post('/typing', [MessageController::class, 'typing']);
         });
+
+        // Shared media panel — images / documents / links for this conversation
+        Route::prefix('{conversation}/shared')->group(function () {
+            Route::get('images',    [SharedMediaController::class, 'images']);
+            Route::get('documents', [SharedMediaController::class, 'documents']);
+            Route::get('links',     [SharedMediaController::class, 'links']);
+        });
     });
 
     // Groups
@@ -84,4 +94,24 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // Message actions
     Route::delete('messages/{message}', [MessageController::class, 'destroy']);
+
+    // ─── Posts / Feed (followers-only) ──────────────────────────────────────────
+    Route::prefix('posts')->group(function () {
+        Route::get('/', [PostController::class, 'index']);          // feed
+        Route::post('/', [PostController::class, 'store']);
+        Route::get('{post}', [PostController::class, 'show']);
+        Route::put('{post}', [PostController::class, 'update']);
+        Route::delete('{post}', [PostController::class, 'destroy']);
+
+        // Comments on a post
+        Route::get('{post}/comments',  [PostCommentController::class, 'index']);
+        Route::post('{post}/comments', [PostCommentController::class, 'store']);
+    });
+
+    // Comment actions (owner only)
+    Route::put('comments/{comment}',    [PostCommentController::class, 'update']);
+    Route::delete('comments/{comment}', [PostCommentController::class, 'destroy']);
+
+    // A specific user's posts (follow-gated in the service)
+    Route::get('users/{user}/posts', [PostController::class, 'userPosts']);
 });
